@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Secure Chat</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="container">
+            <h1>🔐 SECURE CHAT</h1>
+            <p class="subtitle">Authentication System</p>
+            
+            <div class="form-group">
+                <input type="text" id="username" placeholder="Username" />
+            </div>
+            
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Password" />
+            </div>
+            
+            <button class="btn btn-primary" onclick="login()">🔓 Login with Password</button>
+            <button class="btn btn-primary" onclick="showFaceLogin()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                👤 Login with Face
+            </button>
+            <button class="btn btn-secondary" onclick="showRegister()">🆕 Create Account</button>
+        </div>
+    </div>
+
+    <!-- Face Login Screen -->
+    <div id="face-login-screen" class="screen">
+        <div class="container">
+            <h1>👤 FACE LOGIN</h1>
+            <p class="subtitle">Verify your identity with face recognition</p>
+            
+            <div class="form-group">
+                <input type="text" id="face-login-username" placeholder="Enter your username" />
+            </div>
+            
+            <div class="video-container">
+                <video id="face-login-video" autoplay playsinline></video>
+                <canvas id="face-login-canvas" style="display: none;"></canvas>
+            </div>
+            
+            <div id="face-login-status" class="info" style="display: none;">
+                <p id="face-login-status-text"></p>
+            </div>
+            
+            <button class="btn btn-primary" onclick="verifyFaceLogin()">🔍 Verify Face</button>
+            <button class="btn btn-secondary" onclick="backToLogin()">← Back to Login</button>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="register-screen" class="screen">
+        <div class="container">
+            <h1>🆕 CREATE ACCOUNT</h1>
+            <p class="subtitle">Join Secure Chat</p>
+            
+            <div class="form-group">
+                <input type="text" id="reg-username" placeholder="Username" />
+            </div>
+            
+            <!-- Registration Type Selection -->
+            <div class="form-group" style="background: #f0f4ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <label style="font-weight: bold; margin-bottom: 10px; display: block;">Choose Registration Method:</label>
+                <div style="margin-bottom: 10px;">
+                    <label style="cursor: pointer; display: flex; align-items: center;">
+                        <input type="radio" name="reg-type" value="password" checked onchange="toggleRegistrationFields()" style="margin-right: 10px;" />
+                        <span>🔑 Password-based (Traditional)</span>
+                    </label>
+                </div>
+                <div>
+                    <label style="cursor: pointer; display: flex; align-items: center;">
+                        <input type="radio" name="reg-type" value="face" onchange="toggleRegistrationFields()" style="margin-right: 10px;" />
+                        <span>👤 Face-only (No password needed)</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div id="password-fields">
+                <div class="form-group">
+                    <input type="password" id="reg-password" placeholder="Password" />
+                </div>
+                
+                <div class="form-group">
+                    <input type="password" id="reg-password-confirm" placeholder="Confirm Password" />
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="register()">✅ Register</button>
+            <button class="btn btn-secondary" onclick="showLogin()">← Back to Login</button>
+        </div>
+    </div>
+
+    <!-- Encryption Config Screen -->
+    <div id="config-screen" class="screen">
+        <div class="container">
+            <h1>⚙️ ENCRYPTION CONFIGURATION</h1>
+            
+            <div class="form-group">
+                <label>Encryption Type:</label>
+                <select id="encryption-type" onchange="updateKeyInput()">
+                    <option value="caesar">Caesar Cipher</option>
+                    <option value="vigenere">Vigenère Cipher</option>
+                    <option value="substitution">Substitution Cipher</option>
+                    <option value="transposition">Transposition Cipher</option>
+                    <option value="rsa">RSA</option>
+                </select>
+            </div>
+            
+            <div id="key-config">
+                <!-- Dynamic key configuration -->
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="startChat()">🚀 Start Chat</button>
+                <button class="btn btn-secondary" onclick="showFaceRegistration()" style="margin-top: 10px;">
+                    👤 Register Face (Optional)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face Registration Screen -->
+    <div id="face-screen" class="screen">
+        <div class="container">
+            <h1>👤 FACE REGISTRATION</h1>
+            <p class="subtitle">Optional: Register your face for password recovery</p>
+            
+            <div class="video-container">
+                <video id="face-video" autoplay playsinline></video>
+                <canvas id="face-canvas" style="display: none;"></canvas>
+            </div>
+            
+            <div id="face-status" class="info" style="display: none;">
+                <p id="face-status-text"></p>
+            </div>
+            
+            <button class="btn btn-primary" onclick="captureFace()">📸 Capture Face</button>
+            <button class="btn btn-secondary" onclick="skipFaceRegistration()">⏭️ Skip</button>
+            <button class="btn btn-secondary" onclick="backToConfig()">← Back</button>
+        </div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div id="chat-screen" class="screen">
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>💬 Secure Chat - <span id="current-user"></span></h2>
+                <span class="encryption-badge" id="encryption-badge"></span>
+            </div>
+            
+            <div class="recipient-select">
+                <label>📤 Send to:</label>
+                <select id="recipient">
+                    <option value="ALL">🌐 All Users</option>
+                </select>
+            </div>
+            
+            <div id="chat-messages" class="chat-messages">
+                <!-- Messages will appear here -->
+            </div>
+            
+            <div class="chat-input-container">
+                <input 
+                    type="text" 
+                    id="message-input" 
+                    placeholder="Type your message..." 
+                    onkeypress="handleKeyPress(event)"
+                />
+                <button class="btn btn-primary" onclick="sendMessage()">📤 Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/encryption.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
